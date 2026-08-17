@@ -2,9 +2,9 @@
 
 > **Read the lab note: [LABNOTE.md](LABNOTE.md)** -- what this repo demonstrates, in 400 words.
 
-Receipts for the article "I Called a SwiftUI Crash Impossible. Then the Code Compiled."
+Receipts for [LABNOTE.md](LABNOTE.md): a modern-toolchain reproduction of a known SwiftUI footgun.
 
-A missing member-access dot in a SwiftUI modifier chain was ruled a compile-time-only defect that could never cause a runtime crash. These files reproduce the opposite, on a recorded toolchain: inside `var body`, the dotless call compiles via implicit `self` and the rendered binary dies from infinite recursion.
+A missing member-access dot in a SwiftUI modifier chain is easy to assume away as a compile-time-only defect that could never cause a runtime crash. These files reproduce the opposite, on a recorded toolchain: inside `var body`, the dotless call compiles via implicit `self` and the rendered binary dies from infinite recursion.
 
 ## Provenance
 
