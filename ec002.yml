@@ -1,0 +1,66 @@
+name: EC-002 compiler receipts
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  receipts:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Provenance
+        run: |
+          echo "commit SHA: $GITHUB_SHA"
+          echo "runner image: $ImageOS / version $ImageVersion"
+          sw_vers
+          xcodebuild -version
+          swift --version
+          swiftc --version
+          shasum -a 256 ec002/*.swift
+
+      - name: "TEST A -- dotless modifier, plain scope (article framing)"
+        run: |
+          set +e
+          swiftc -typecheck ec002/test_a_plain_scope.swift
+          code=$?
+          echo ""
+          echo "==== TEST A swiftc exit code: $code (nonzero = compiler REJECTED it) ===="
+
+      - name: "TEST B -- dotless modifier inside var body"
+        run: |
+          set +e
+          swiftc -typecheck ec002/test_b_view_body.swift
+          code=$?
+          echo ""
+          echo "==== TEST B swiftc exit code: $code (0 = it COMPILED) ===="
+
+      - name: "TEST C -- compile and RUN the var-body variant"
+        run: |
+          set +e
+          swiftc -parse-as-library -o /tmp/ec002c ec002/test_c_runtime.swift
+          code=$?
+          echo "==== TEST C compile exit code: $code ===="
+          if [ $code -eq 0 ]; then
+            TMOUT=$(command -v timeout || command -v gtimeout || true)
+            if [ -n "$TMOUT" ]; then
+              "$TMOUT" 120 /tmp/ec002c
+            else
+              /tmp/ec002c
+            fi
+            rc=$?
+            echo ""
+            echo "==== TEST C runtime exit code: $rc (139=SIGSEGV, 138=SIGBUS, 124=timeout) ===="
+          fi
+
+      - name: "TEST C -- crash report (stack trace)"
+        if: always()
+        run: |
+          sleep 20
+          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null || echo "no DiagnosticReports dir"
+          for f in ~/Library/Logs/DiagnosticReports/ec002c*; do
+            [ -e "$f" ] || { echo "no ec002c crash report found"; break; }
+            echo "==== $f (first 200 lines) ===="
+            head -200 "$f"
+          done

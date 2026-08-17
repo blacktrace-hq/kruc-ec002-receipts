@@ -1,0 +1,32 @@
+blacktrace-hq/kruc-ec002 | GitHub Actions run 31994491976 | archived log, cropped
+================================================================================
+2026-08-17T04:26:45.0565580Z commit SHA: 3b2768db1a8b59cf452ada1eb7188820509914d8
+2026-08-17T04:26:45.0567440Z runner image: macos26 / version 20260728.0273.1
+2026-08-17T04:26:45.1464520Z Xcode 26.6
+2026-08-17T04:26:47.3348100Z Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+
+2026-08-17T04:26:54.0335250Z ==== TEST B swiftc exit code: 0 (0 = it COMPILED) ====
+
+2026-08-17T04:26:55.2006320Z STEP 1: binary launched -- the missing dot COMPILED
+2026-08-17T04:26:55.2020060Z STEP 2: body evaluated once, static type:
+2026-08-17T04:26:55.2021920Z         TupleView<(Button<Text>, ModifiedContent<ConfirmView, _EnvironmentKeyTransformModifier<Bool>>)>
+2026-08-17T04:26:55.2023600Z STEP 3: forcing a full render via ImageRenderer...
+2026-08-17T04:27:26.1002800Z /Users/runner/work/_temp/8a3bb7a4-0e41-4882-81d3-15be3a00e61b.sh: line 15:  1186 Segmentation fault: 11  /tmp/ec002c
+2026-08-17T04:27:26.1004150Z ==== TEST C runtime exit code: 139 (139=SIGSEGV, 138=SIGBUS, 124=timeout) ====
+
+-- crash report ec002c-2026-08-17-042735.ips, frames reformatted from JSON --
+termination: "indicator":"Segmentation fault: 11"
+recursion detected by crash reporter: "depth":4905, elided frames ~43900,
+  "keyFrame": static ModifiedContent<>._makeViewList(view:inputs:)
+one full cycle (thread 0, frames 31-40):
+  protocol witness for static View._makeViewList(view:inputs:) in conformance ConfirmView
+  closure #2 in static ModifiedContent<>._makeViewList(view:inputs:)
+  static ViewModifier<>._makeViewList(modifier:inputs:body:)
+  static ModifiedContent<>._makeViewList(view:inputs:)
+  <deduplicated_symbol>
+  TypeConformance<>.visitType<A>(visitor:)
+  static TupleView._makeViewList(view:inputs:)
+  static View.makeViewList(view:inputs:)
+  static View._makeViewList(view:inputs:)
+  protocol witness for static View._makeViewList(view:inputs:) in conformance ConfirmView
+  ... cycle repeats to stack exhaustion
